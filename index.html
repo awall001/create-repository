@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مدرسة عمار بن ياسر - خطة التدريب</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Cairo', 'sans-serif'] },
+            colors: {
+              primary: {
+                50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+                400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+                800: '#166534', 900: '#14532d',
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+      body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; }
+      /* Recharts fix for RTL */
+      .recharts-wrapper { direction: ltr; }
+    </style>
+    
+    <!-- Import Map for ESM Modules -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "recharts": "https://esm.sh/recharts@2.12.7?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.344.0?external=react",
+    "@google/genai": "https://esm.sh/@google/genai@0.1.1",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
+    "vite": "https://esm.sh/vite@^7.2.7"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useMemo } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+            BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area 
+        } from 'recharts';
+        import * as LucideIcons from 'lucide-react';
+        import { GoogleGenAI, Type } from "@google/genai";
+
+        // Assign to Icons for compatibility with existing code structure
+        // This allows using <Icons.Home /> syntax
+        const Icons = LucideIcons;
+
+        // --- DATA ---
+
+        const schoolData = {
+            schoolName: "مدرسة عمار بن ياسر الابتدائية",
+            title: "خطة تدريب الطلاب في المواد المستهدفة",
+            targetAudience: "معلمو المواد المستهدفة",
+            grades: "الثالث الابتدائي – السادس الابتدائي",
+            duration: "فصل دراسي كامل",
+            supervision: "قائد المدرسة / منسق الاختبارات",
+            generalGoals: [
+                "رفع مستوى إتقان الطلاب للمهارات الأساسية في المواد المستهدفة.",
+                "تمكين المعلمين من تطبيق استراتيجيات تدريب فعّالة داخل الصف.",
+                "تعزيز جاهزية الطلاب للاختبارات الوطنية (نافس).",
+                "بناء اتجاه إيجابي لدى الطلاب نحو التعلم والتقييم.",
+                "توحيد آلية التدريب والتقويم بين المعلمين."
+            ],
+            subjects: ["اللغة العربية", "الرياضيات", "العلوم", "القراءة والفهم القرائي"]
+        };
+
+        const grade3Plan = {
+            grade: "الصف الثالث الابتدائي",
+            characteristics: ["مرحلة تأسيس المهارات الأساسية.", "الحاجة إلى التكرار والتنويع.", "التعلم باللعب والأنشطة الحسية."],
+            trainingGoals: ["إتقان مهارات القراءة والفهم.", "تحسين مهارات العمليات الحسابية الأساسية.", "تنمية مهارات الاستماع والتركيز.", "تعزيز الثقة بالنفس أثناء الاختبارات."],
+            mechanisms: {
+                inClass: ["تخصيص 10–15 دقيقة تدريبية يومية.", "استخدام بطاقات تعليمية وأسئلة قصيرة.", "التعلم التعاوني (مجموعات صغيرة).", "ألعاب تعليمية رقمية وورقية."],
+                outClass: ["واجبات تدريبية قصيرة.", "أوراق عمل أسبوعية.", "مشاركة أولياء الأمور بخطة مبسطة."]
+            },
+            strategies: ["التعلم باللعب", "التعليم المتمايز", "النمذجة والتفكير بصوت عالٍ", "التعزيز الإيجابي الفوري"],
+            evaluation: ["اختبارات قصيرة أسبوعية.", "ملاحظة أداء الطالب داخل الصف.", "سجل متابعة فردي لكل طالب.", "تقارير شهرية لمستوى التقدم."]
+        };
+
+        const grade6Plan = {
+            grade: "الصف السادس الابتدائي",
+            characteristics: ["تطور التفكير المجرد والاستنتاجي.", "القدرة على العمل المستقل والبحث.", "زيادة الاهتمام بالأقران والمنافسة الإيجابية."],
+            trainingGoals: ["تعزيز مهارات البحث العلمي والتجريب.", "حل المشكلات الرياضية المركبة واللفظية.", "تطوير مهارات النقد والتحليل في القراءة.", "الاستعداد النفسي والمعرفي لاختبارات نافس الوطنية."],
+            mechanisms: {
+                inClass: ["تطبيقات عملية وتجارب علمية (علوم).", "مسابقات حل المشكلات السريعة (رياضيات).", "حلقات نقاش وتحليل نصوص (لغة عربية).", "استخدام التقنية في البحث عن المعلومات."],
+                outClass: ["مشاريع بحثية قصيرة.", "خرائط مفاهيم تلخيصية.", "تكليفات إلكترونية عبر المنصات."]
+            },
+            strategies: ["التعلم القائم على المشاريع", "استراتيجية الفصل المقلوب", "التدريس التبادلي", "خرائط العقل والمفاهيم"],
+            evaluation: ["اختبارات محاكية لاختبارات نافس.", "تقييم ملف الإنجاز (Portfolio).", "تقييم الأقران والعروض التقديمية.", "الاختبارات التشخيصية المستمرة."]
+        };
+
+        const examplesData = [
+             { id: 1, grade: 'الصف الثالث الابتدائي', subject: 'اللغة العربية', topic: 'اللام الشمسية واللام القمرية', theme: 'blue', steps: [ { time: '5 دقائق', title: 'التهيئة والحماس', desc: 'عرض بطاقات ملونة تحتوي على كلمات (الشمس، القمر، التمر، الباب) وسؤال الطلاب عن الفرق في النطق.', iconName: 'Star' }, { time: '10 دقائق', title: 'النشاط الجماعي', desc: 'توزيع الطلاب في مجموعات، إعطاء كل مجموعة سلة كلمات لتصنيفها إلى "شمسية" و "قمرية".', iconName: 'Users' }, { time: '5 دقائق', title: 'التقويم السريع', desc: 'لعبة "قف واجلس": يقف الطالب إذا كانت الكلمة شمسية ويجلس إذا كانت قمرية.', iconName: 'CheckCircle' }, { time: 'واجب منزلي', title: 'المتابعة', desc: 'ورقة عمل تفاعلية لتلوين الكلمات حسب نوع اللام.', iconName: 'BookOpen' } ] },
+             { id: 3, grade: 'الصف الثالث الابتدائي', subject: 'الرياضيات', topic: 'الضرب (الشبكات)', theme: 'orange', steps: [ { time: '10 دقائق', title: 'المحسوسات', desc: 'استخدام قطع العد لتكوين مصفوفات (صفوف وأعمدة) تمثل عملية الضرب (3 × 4).', iconName: 'LayoutGrid' }, { time: '15 دقيقة', title: 'الربط بالجمع', desc: 'تحويل المصفوفة إلى جملة جمع متكرر (4+4+4) ثم جملة ضرب.', iconName: 'Calculator' }, { time: '5 دقائق', title: 'تحدي السرعة', desc: 'مسابقة ثنائية: عرض بطاقة شبكة، ومن يكتب جملة الضرب أسرع.', iconName: 'CheckCircle' } ] },
+             { id: 6, grade: 'الصف السادس الابتدائي', subject: 'العلوم', topic: 'الدوائر الكهربائية', theme: 'emerald', steps: [ { time: 'قبل الحصة', title: 'الفصل المقلوب', desc: 'مشاهدة فيديو قصير عن الفرق بين التوصيل على التوالي والتوازي.', iconName: 'Video' }, { time: '15 دقيقة', title: 'التجربة العملية', desc: 'تكوين دائرة كهربائية تضيء مصباحين، ثم فك أحدهما لملاحظة تأثير ذلك على الآخر.', iconName: 'Lightbulb' }, { time: '5 دقائق', title: 'الاستنتاج', desc: 'مقارنة سطوع الإضاءة وتدوين الاستنتاجات حول نوعي التوصيل.', iconName: 'ClipboardCheck' } ] }
+        ];
+
+        // --- COMPONENTS ---
+
+        const PlanOverview = ({ data }) => {
+            return (
+                <div className="space-y-6">
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-32 h-32 bg-primary-100 rounded-full -translate-x-10 -translate-y-10 opacity-50"></div>
+                        <div className="relative z-10">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">{data.schoolName}</h1>
+                            <h2 className="text-xl text-primary-700 font-medium">{data.title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                                <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+                                    <div className="bg-blue-100 p-2 rounded-full text-blue-600"><Icons.Users size={20} /></div>
+                                    <div><p className="text-xs text-gray-500">الفئة المستهدفة</p><p className="font-semibold text-gray-700 text-sm">{data.targetAudience}</p></div>
+                                </div>
+                                <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+                                    <div className="bg-purple-100 p-2 rounded-full text-purple-600"><Icons.BookOpen size={20} /></div>
+                                    <div><p className="text-xs text-gray-500">الصفوف</p><p className="font-semibold text-gray-700 text-sm">{data.grades}</p></div>
+                                </div>
+                                <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+                                    <div className="bg-orange-100 p-2 rounded-full text-orange-600"><Icons.Clock size={20} /></div>
+                                    <div><p className="text-xs text-gray-500">الفترة الزمنية</p><p className="font-semibold text-gray-700 text-sm">{data.duration}</p></div>
+                                </div>
+                                <div className="flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+                                    <div className="bg-green-100 p-2 rounded-full text-green-600"><Icons.UserCheck size={20} /></div>
+                                    <div><p className="text-xs text-gray-500">الإشراف</p><p className="font-semibold text-gray-700 text-sm">{data.supervision}</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div className="flex items-center gap-2 mb-4"><Icons.Target className="text-red-500" /><h3 className="text-xl font-bold text-gray-800">أهداف الخطة العامة</h3></div>
+                            <ul className="space-y-3">{data.generalGoals.map((goal, idx) => (<li key={idx} className="flex items-start gap-3"><span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-red-50 text-red-500 rounded-full text-sm font-bold mt-0.5">{idx + 1}</span><p className="text-gray-600 leading-relaxed">{goal}</p></li>))}</ul>
+                        </div>
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <div className="flex items-center gap-2 mb-4"><Icons.BookOpen className="text-primary-600" /><h3 className="text-xl font-bold text-gray-800">المواد المستهدفة</h3></div>
+                            <div className="grid grid-cols-1 gap-3">{data.subjects.map((subj, idx) => (<div key={idx} className="bg-primary-50 text-primary-800 px-4 py-3 rounded-xl border border-primary-100 font-medium flex justify-between items-center"><span>{subj}</span>{idx === 2 && <span className="text-xs bg-white px-2 py-1 rounded text-primary-600">للصف السادس</span>}</div>))}</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const GradeDetail = ({ plan }) => {
+            return (
+                <div className="space-y-6">
+                    <div className="flex items-center justify-between"><h2 className="text-2xl font-bold text-gray-800 border-r-4 border-primary-500 pr-4">الخطة التدريبية: {plan.grade}</h2></div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-xl shadow-sm p-6 border-t-4 border-blue-400">
+                            <div className="flex items-center gap-2 mb-4 text-blue-600"><Icons.Brain size={24} /><h3 className="font-bold text-lg">خصائص الطلاب</h3></div>
+                            <ul className="space-y-2">{plan.characteristics.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-600"><div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>{item}</li>))}</ul>
+                        </div>
+                        <div className="bg-white rounded-xl shadow-sm p-6 border-t-4 border-emerald-400">
+                            <div className="flex items-center gap-2 mb-4 text-emerald-600"><Icons.Target size={24} /><h3 className="font-bold text-lg">أهداف التدريب</h3></div>
+                            <ul className="space-y-2">{plan.trainingGoals.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-600"><Icons.CheckCircle size={16} className="text-emerald-400" />{item}</li>))}</ul>
+                        </div>
+                    </div>
+                    <div className="bg-white rounded-xl shadow-sm p-6">
+                        <div className="flex items-center gap-2 mb-6"><Icons.ClipboardList className="text-purple-600" size={24} /><h3 className="text-xl font-bold text-gray-800">آليات التدريب (موجهة للمعلم)</h3></div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="bg-purple-50 rounded-lg p-5"><h4 className="font-bold text-purple-800 mb-3 border-b border-purple-200 pb-2">داخل الحصة</h4><ul className="space-y-3">{plan.mechanisms.inClass.map((item, i) => (<li key={i} className="flex items-start gap-2 text-gray-700"><span className="bg-white text-purple-600 w-6 h-6 rounded flex items-center justify-center text-xs font-bold shadow-sm flex-shrink-0">{i+1}</span>{item}</li>))}</ul></div>
+                            <div className="bg-orange-50 rounded-lg p-5"><h4 className="font-bold text-orange-800 mb-3 border-b border-orange-200 pb-2">خارج الحصة</h4><ul className="space-y-3">{plan.mechanisms.outClass.map((item, i) => (<li key={i} className="flex items-start gap-2 text-gray-700"><span className="bg-white text-orange-600 w-6 h-6 rounded flex items-center justify-center text-xs font-bold shadow-sm flex-shrink-0">{i+1}</span>{item}</li>))}</ul></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const PlanExamples = () => {
+            return (
+                <div className="space-y-8">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100"><h2 className="text-2xl font-bold text-gray-800 mb-2">نماذج تطبيقية مختارة</h2><p className="text-gray-500">أمثلة لكيفية تطبيق الاستراتيجيات داخل الفصل</p></div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        {examplesData.map((ex) => (
+                            <div key={ex.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                                <div className={`p-6 border-b border-gray-100 ${ex.theme === 'blue' ? 'bg-blue-50' : ex.theme === 'orange' ? 'bg-orange-50' : 'bg-emerald-50'}`}>
+                                    <div className="flex justify-between items-center mb-2"><span className="text-xs font-bold bg-white px-2 py-1 rounded border border-gray-200">{ex.grade}</span><span className="text-sm font-bold">{ex.subject}</span></div>
+                                    <h3 className="text-lg font-bold text-gray-800">{ex.topic}</h3>
+                                </div>
+                                <div className="p-6 space-y-4">
+                                    {ex.steps.map((step, idx) => (
+                                        <div key={idx} className="flex gap-4">
+                                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 font-bold text-xs text-gray-500">{idx+1}</div>
+                                            <div>
+                                                <div className="flex items-center gap-2 mb-1"><h4 className="font-bold text-sm text-gray-800">{step.title}</h4><span className="text-xs text-gray-400 bg-gray-50 px-1 rounded">{step.time}</span></div>
+                                                <p className="text-sm text-gray-600">{step.desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const AIActivityGenerator = () => {
+            const [subject, setSubject] = useState("اللغة العربية");
+            const [grade, setGrade] = useState("الثالث الابتدائي");
+            const [topic, setTopic] = useState("");
+            const [duration, setDuration] = useState("10-15 دقيقة");
+            const [strategy, setStrategy] = useState("التعلم باللعب");
+            const [loading, setLoading] = useState(false);
+            const [result, setResult] = useState(null);
+            const [apiKey, setApiKey] = useState(localStorage.getItem('gemini_api_key') || '');
+            const [showKeyInput, setShowKeyInput] = useState(!apiKey);
+
+            const handleSaveKey = () => {
+                localStorage.setItem('gemini_api_key', apiKey);
+                setShowKeyInput(false);
+            };
+
+            const handleGenerate = async () => {
+                if (!topic.trim()) return;
+                if (!apiKey) { setShowKeyInput(true); return; }
+                
+                setLoading(true);
+                setResult(null);
+
+                try {
+                    const ai = new GoogleGenAI({ apiKey });
+
+                    const prompt = `
+                      قم بتصميم نشاط تعليمي صفي لمادة ${subject} للصف ${grade}.
+                      عنوان الدرس: ${topic}.
+                      المدة الزمنية: ${duration}.
+                      الاستراتيجية: ${strategy}.
+                      المدرسة: مدرسة عمار بن ياسر الابتدائية.
+                      
+                      أرجع النتيجة بصيغة JSON فقط بهذا الشكل:
+                      {
+                        "title": "عنوان النشاط",
+                        "objective": "الهدف",
+                        "steps": ["خطوة 1", "خطوة 2"],
+                        "materials": ["أداة 1"],
+                        "assessment": "طريقة التقويم"
+                      }
+                    `;
+
+                    const response = await ai.models.generateContent({
+                        model: "gemini-2.5-flash",
+                        contents: prompt,
+                        config: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    title: { type: Type.STRING },
+                                    objective: { type: Type.STRING },
+                                    steps: { type: Type.ARRAY, items: { type: Type.STRING } },
+                                    materials: { type: Type.ARRAY, items: { type: Type.STRING } },
+                                    assessment: { type: Type.STRING }
+                                }
+                            }
+                        }
+                    });
+                    
+                    const text = response.text;
+                    const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    setResult(JSON.parse(jsonStr));
+
+                } catch (e) {
+                    console.error(e);
+                    alert("حدث خطأ، تأكد من مفتاح API أو المحاولة لاحقاً");
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto space-y-6">
+                    {showKeyInput && (
+                        <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4">
+                            <h3 className="font-bold text-yellow-800 mb-2">مطلوب مفتاح الذكاء الاصطناعي (API Key)</h3>
+                            <div className="flex gap-2">
+                                <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="لصق المفتاح هنا..." className="flex-1 p-2 border rounded-lg" />
+                                <button onClick={handleSaveKey} className="bg-yellow-600 text-white px-4 rounded-lg font-bold">حفظ</button>
+                            </div>
+                            <p className="text-xs text-yellow-600 mt-2">سيتم حفظ المفتاح في هاتفك فقط.</p>
+                        </div>
+                    )}
+
+                    <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-2xl p-8 text-white relative overflow-hidden">
+                        <Icons.Sparkles className="absolute top-4 left-4 text-primary-400 opacity-50" size={64} />
+                        <h2 className="text-2xl font-bold mb-2">مساعد المعلم الذكي</h2>
+                        <p className="text-primary-100 max-w-xl">استخدم الذكاء الاصطناعي لتوليد أنشطة صفية فورية.</p>
+                        <button onClick={() => setShowKeyInput(!showKeyInput)} className="text-xs bg-black/20 px-2 py-1 rounded mt-4 flex items-center gap-1 hover:bg-black/30"><Icons.Key size={12}/> إدارة المفتاح</button>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-fit space-y-3">
+                            <div><label className="text-xs font-bold text-gray-500">الصف</label><select value={grade} onChange={e=>setGrade(e.target.value)} className="w-full bg-gray-50 border rounded p-2"><option>الثالث الابتدائي</option><option>السادس الابتدائي</option></select></div>
+                            <div><label className="text-xs font-bold text-gray-500">المادة</label><select value={subject} onChange={e=>setSubject(e.target.value)} className="w-full bg-gray-50 border rounded p-2"><option>اللغة العربية</option><option>الرياضيات</option><option>العلوم</option></select></div>
+                            <div><label className="text-xs font-bold text-gray-500">المهارة</label><input value={topic} onChange={e=>setTopic(e.target.value)} placeholder="مثال: اللام الشمسية" className="w-full bg-gray-50 border rounded p-2"/></div>
+                            <div><label className="text-xs font-bold text-gray-500">الاستراتيجية</label><select value={strategy} onChange={e=>setStrategy(e.target.value)} className="w-full bg-gray-50 border rounded p-2"><option>التعلم باللعب</option><option>التعليم المتمايز</option><option>النمذجة</option></select></div>
+                            <button onClick={handleGenerate} disabled={loading||!topic} className="w-full py-3 bg-primary-600 text-white rounded-xl font-bold flex justify-center items-center gap-2">{loading ? <Icons.Loader2 className="animate-spin"/> : <Icons.Sparkles/>} {loading ? 'جاري التوليد...' : 'ابنِ النشاط'}</button>
+                        </div>
+                        
+                        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 min-h-[300px] p-6">
+                            {!result ? (
+                                <div className="h-full flex items-center justify-center text-gray-400"><p>املأ البيانات واضغط توليد</p></div>
+                            ) : (
+                                <div className="space-y-4 animate-fadeIn">
+                                    <h3 className="text-xl font-bold text-gray-800 border-b pb-2">{result.title}</h3>
+                                    <p className="text-gray-600 bg-blue-50 p-3 rounded-lg border border-blue-100"><strong>الهدف:</strong> {result.objective}</p>
+                                    <div><h4 className="font-bold mb-2">الأدوات:</h4><div className="flex gap-2 flex-wrap">{result.materials.map((m,i)=><span key={i} className="bg-gray-100 px-2 py-1 rounded text-sm">{m}</span>)}</div></div>
+                                    <div><h4 className="font-bold mb-2">الخطوات:</h4><ul className="space-y-2">{result.steps.map((s,i)=><li key={i} className="flex gap-2"><span className="bg-primary-100 text-primary-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">{i+1}</span><span className="text-gray-700">{s}</span></li>)}</ul></div>
+                                    <div className="bg-yellow-50 p-3 rounded-lg text-sm border border-yellow-100"><strong>التقويم:</strong> {result.assessment}</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const EnrichmentHub = () => {
+            const [grade, setGrade] = useState("السادس الابتدائي");
+            const [subject, setSubject] = useState("العلوم");
+            const [topic, setTopic] = useState("");
+            const [loading, setLoading] = useState(false);
+            const [data, setData] = useState(null);
+            const [apiKey, setApiKey] = useState(localStorage.getItem('gemini_api_key') || '');
+
+            const handleGenerate = async () => {
+                if (!topic) return;
+                if (!apiKey) { alert("يرجى إدخال مفتاح API في صفحة الأنشطة أولاً"); return; }
+                setLoading(true); setData(null);
+                
+                try {
+                    const ai = new GoogleGenAI({ apiKey });
+                    const prompt = `اقترح محتوى إثرائي للموهوبين في ${subject} للصف ${grade} عن: ${topic}. المطلوب 3 عناصر (سؤال تحدي، مشروع، تطبيق).`;
+                    
+                    const res = await ai.models.generateContent({
+                        model: "gemini-2.5-flash",
+                        contents: prompt,
+                        config: { 
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    topic: { type: Type.STRING },
+                                    items: {
+                                        type: Type.ARRAY,
+                                        items: {
+                                            type: Type.OBJECT,
+                                            properties: {
+                                                category: { type: Type.STRING, enum: ["سؤال تحدي", "مشروع بحثي", "تطبيق عملي"] },
+                                                title: { type: Type.STRING },
+                                                description: { type: Type.STRING },
+                                                difficulty: { type: Type.STRING }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    const text = res.text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    setData(JSON.parse(text));
+                } catch(e) { console.error(e); } finally { setLoading(false); }
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div className="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-3xl p-8 text-white relative overflow-hidden">
+                        <div className="flex items-center gap-3 mb-2"><Icons.Rocket className="text-yellow-400" size={32} /><h2 className="text-2xl font-bold">بنك الإثراء والتحدي</h2></div>
+                        <p className="text-indigo-100">توليد تحديات للموهوبين.</p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div className="md:col-span-1 bg-white p-5 rounded-2xl border border-gray-100 h-fit space-y-4">
+                            <input value={topic} onChange={e=>setTopic(e.target.value)} placeholder="الموضوع (مثال: الكهرباء)" className="w-full border rounded p-2" />
+                            <button onClick={handleGenerate} disabled={!topic||loading} className="w-full py-2 bg-indigo-600 text-white rounded font-bold flex justify-center">{loading ? <Icons.Loader2 className="animate-spin"/> : 'تحدي'}</button>
+                        </div>
+                        <div className="md:col-span-3">
+                            {data && (
+                                <div className="space-y-4">
+                                    {data.items.map((item, idx) => (
+                                        <div key={idx} className="bg-white p-5 rounded-2xl shadow-sm border border-l-4 border-indigo-500">
+                                            <div className="flex justify-between mb-2"><span className="font-bold text-indigo-700">{item.category}</span><span className="text-xs bg-gray-100 px-2 py-1 rounded">{item.difficulty}</span></div>
+                                            <h4 className="font-bold text-gray-800 mb-1">{item.title}</h4>
+                                            <p className="text-gray-600 text-sm">{item.description}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ProgressDashboard = ({ onNavigateToAi }) => {
+            const [applicationRate, setApplicationRate] = useState(70);
+            const [openRole, setOpenRole] = useState('teacher');
+            const [subject, setSubject] = useState('اللغة العربية');
+            const [skills, setSkills] = useState([{ id: '1', name: 'القراءة الجهرية', score: 65 }]);
+            const [newSkillName, setNewSkillName] = useState('');
+            const [newSkillScore, setNewSkillScore] = useState(50);
+
+            const addSkill = () => { if(!newSkillName.trim())return; setSkills([...skills, {id: Date.now(), name: newSkillName, score: newSkillScore}]); setNewSkillName(''); };
+            const removeSkill = (id) => setSkills(skills.filter(s=>s.id!=id));
+
+            // Logic for detailed plan
+            const getDetailedPlan = () => {
+                // Simplified logic for demo
+                return {
+                    title: `خطة تحسين الأداء لـ "${skills[0]?.name || 'المهارات الأساسية'}"`,
+                    diagnosis: "هناك تحسن ملحوظ، لكن نحتاج لتنويع الاستراتيجيات.",
+                    successRate: '85%',
+                    color: 'blue',
+                    roles: {
+                        teacher: { focus: "تنويع أساليب العرض", steps: ["استخدام الوسائل المحسوسة", "تقسيم المهارة لأجزاء صغيرة", "تفعيل التعلم بالأقران"] },
+                        student: { focus: "المشاركة النشطة", steps: ["استخدام التلوين والرسوم", "العمل مع زميل", "طرح الأسئلة"] },
+                        family: { focus: "المتابعة النوعية", steps: ["مشاهدة فيديو تعليمي قصير", "عدم الضغط النفسي", "مراجعة الأمثلة"] }
+                    },
+                    magicTip: "جرب قاعدة الـ 5 دقائق: اشرح 5 دقائق، ودعهم يطبقون 15 دقيقة."
+                };
+            };
+            const plan = getDetailedPlan();
+
+            // Generate Chart Data
+            const chartData = Array.from({length: 6}, (_, i) => ({
+                name: `أسبوع ${i+1}`, 
+                value: Math.min(100, 65 + (i * 5))
+            }));
+
+            return (
+                <div className="space-y-6 animate-fadeIn">
+                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                             <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2"><Icons.Sliders className="text-primary-600" />مؤشر الأداء</h2>
+                                <div className="text-2xl font-black text-primary-600">{applicationRate}%</div>
+                            </div>
+                            <input type="range" min="0" max="100" value={applicationRate} onChange={(e) => setApplicationRate(e.target.value)} className="w-full h-2 bg-gray-200 rounded-lg accent-primary-600 mb-6" />
+                            
+                            <div className="border-t pt-4">
+                                <label className="block font-bold text-gray-700 mb-3">المهارات</label>
+                                <div className="flex gap-2 mb-4">
+                                    <input value={newSkillName} onChange={e=>setNewSkillName(e.target.value)} placeholder="اسم المهارة" className="flex-1 border rounded px-2 py-1"/>
+                                    <input type="number" value={newSkillScore} onChange={e=>setNewSkillScore(e.target.value)} className="w-16 border rounded px-1"/>
+                                    <button onClick={addSkill} className="bg-primary-600 text-white px-3 rounded"><Icons.Plus size={16}/></button>
+                                </div>
+                                <div className="space-y-2">
+                                    {skills.map(s=>(
+                                        <div key={s.id} className="flex items-center gap-2 bg-gray-50 p-2 rounded">
+                                            <span className="flex-1">{s.name}</span>
+                                            <div className="w-24 h-2 bg-gray-200 rounded"><div style={{width: s.score+'%'}} className="h-full bg-green-500 rounded"></div></div>
+                                            <button onClick={()=>removeSkill(s.id)} className="text-red-500"><Icons.Trash2 size={14}/></button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
+                            <Icons.Gauge size={48} className="text-gray-300 mb-4"/>
+                            <h3 className="text-gray-500 font-bold">نسبة نجاح الخطة</h3>
+                            <div className="text-5xl font-black text-primary-700">85%</div>
+                            <div className="h-32 w-full mt-4">
+                                <ResponsiveContainer width="100%" height="100%">
+                                  <AreaChart data={chartData}>
+                                    <Area type="monotone" dataKey="value" stroke="#16a34a" fill="#dcfce7" />
+                                  </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+                     </div>
+                     
+                     {/* Accordion Plan */}
+                     <div className="bg-blue-50 border border-blue-100 rounded-2xl overflow-hidden">
+                        <div className="p-6 border-b border-blue-200 flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-white p-2 rounded text-blue-600"><Icons.Lightbulb size={24}/></div>
+                                <div><h3 className="font-bold text-xl text-gray-900">{plan.title}</h3><p className="text-sm text-gray-600">{plan.diagnosis}</p></div>
+                            </div>
+                        </div>
+                        <div className="p-4 space-y-2">
+                            {Object.entries(plan.roles).map(([role, data]) => (
+                                <div key={role} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+                                    <button onClick={()=>setOpenRole(openRole===role?null:role)} className="w-full flex justify-between p-4 hover:bg-gray-50">
+                                        <span className="font-bold text-gray-700">{role === 'teacher' ? 'دور المعلم' : role === 'student' ? 'دور الطالب' : 'دور الأسرة'}</span>
+                                        {openRole===role ? <Icons.ChevronUp/> : <Icons.ChevronDown/>}
+                                    </button>
+                                    {openRole === role && (
+                                        <div className="p-4 pt-0 border-t border-gray-50 bg-gray-50/50">
+                                            <p className="text-blue-800 font-bold mb-2">{data.focus}</p>
+                                            <ul className="space-y-2">{data.steps.map((s,i)=><li key={i} className="flex gap-2 text-sm text-gray-600"><Icons.CheckCircle2 size={16} className="text-blue-500"/>{s}</li>)}</ul>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="bg-white/50 p-4 border-t border-blue-100 flex justify-between items-center">
+                            <div className="flex gap-2 items-center text-sm text-yellow-800 bg-yellow-50 p-2 rounded border border-yellow-100"><Icons.Zap size={16}/> {plan.magicTip}</div>
+                            <button onClick={onNavigateToAi} className="bg-gray-900 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2"><Icons.Bot size={16}/> توليد أنشطة</button>
+                        </div>
+                     </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [isSidebarOpen, setSidebarOpen] = useState(false);
+
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'overview': return <PlanOverview data={schoolData} />;
+                    case 'grade3': return <GradeDetail plan={grade3Plan} />;
+                    case 'grade6': return <GradeDetail plan={grade6Plan} />;
+                    case 'examples': return <PlanExamples />;
+                    case 'ai': return <AIActivityGenerator />;
+                    case 'enrichment': return <EnrichmentHub />;
+                    case 'progress': return <ProgressDashboard onNavigateToAi={() => setActiveTab('ai')} />;
+                    default: return <PlanOverview data={schoolData} />;
+                }
+            };
+
+            const NavItem = ({ tab, iconName, label, highlight }) => {
+                const IconComponent = Icons[iconName] || Icons.Home;
+                return (
+                    <button
+                        onClick={() => { setActiveTab(tab); setSidebarOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium mb-1 ${
+                            activeTab === tab 
+                            ? 'bg-primary-600 text-white shadow-lg shadow-primary-200' 
+                            : highlight 
+                                ? 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'
+                                : 'text-gray-600 hover:bg-white hover:text-primary-600'
+                        }`}
+                    >
+                        <IconComponent size={20} className={highlight && activeTab !== tab ? "text-indigo-600" : ""} />
+                        <span>{label}</span>
+                    </button>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-[#f3f4f6] flex flex-col md:flex-row">
+                    <div className="md:hidden bg-white p-4 flex justify-between items-center shadow-sm sticky top-0 z-50">
+                        <h1 className="font-bold text-primary-700">مدرسة عمار بن ياسر</h1>
+                        <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="p-2 text-gray-600">
+                            {isSidebarOpen ? <Icons.X /> : <Icons.Menu />}
+                        </button>
+                    </div>
+
+                    <aside className={`fixed inset-y-0 right-0 w-64 bg-gray-50 border-l border-gray-200 p-6 z-40 transform transition-transform duration-300 md:relative md:translate-x-0 ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full md:shadow-none'} flex flex-col overflow-y-auto`}>
+                        <div className="mb-8 text-center md:text-right hidden md:block">
+                            <h1 className="text-2xl font-bold text-gray-800">خطة التدريب</h1>
+                            <p className="text-sm text-gray-500 mt-1">مدرسة عمار بن ياسر</p>
+                        </div>
+                        <nav className="space-y-1 flex-1">
+                            <div className="text-xs font-bold text-gray-400 mb-2 px-4 mt-4">الخطة الأساسية</div>
+                            <NavItem tab="overview" iconName="LayoutDashboard" label="نظرة عامة" />
+                            <NavItem tab="grade3" iconName="GraduationCap" label="خطة الصف الثالث" />
+                            <NavItem tab="grade6" iconName="GraduationCap" label="خطة الصف السادس" />
+                            <NavItem tab="examples" iconName="FileText" label="نماذج تطبيقية" />
+                            <div className="text-xs font-bold text-gray-400 mb-2 px-4 mt-6">أدوات المعلم الذكية</div>
+                            <NavItem tab="ai" iconName="Bot" label="مصمم الأنشطة" />
+                            <NavItem tab="enrichment" iconName="Sparkles" label="بنك الإثراء والتحدي" highlight={true} />
+                            <div className="text-xs font-bold text-gray-400 mb-2 px-4 mt-6">المتابعة</div>
+                            <NavItem tab="progress" iconName="BarChart3" label="تقارير الأداء" />
+                        </nav>
+                        <div className="mt-8 py-4 text-center text-gray-400 text-xs">إعداد وتصميم أ. سلمان الجابري</div>
+                    </aside>
+
+                    <main className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen">
+                        <div className="max-w-6xl mx-auto flex flex-col min-h-full">
+                            <div className="flex-1">{renderContent()}</div>
+                        </div>
+                    </main>
+
+                    {isSidebarOpen && <div className="fixed inset-0 bg-black/20 z-30 md:hidden backdrop-blur-sm" onClick={() => setSidebarOpen(false)}></div>}
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

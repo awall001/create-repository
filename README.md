@@ -1,25 +1,28 @@
-# create-repository
+# خطة مدرسة عمار بن ياسر للتدريب
 
-Easily set up a new github repository. Reads the name/description from the package.json file if it's present. Sets origin upstream if it's not already set.
+تطبيق ويب تفاعلي لإدارة خطط تحسين الأداء التعليمي، مدعوم بالذكاء الاصطناعي (Gemini AI).
 
-```
-npm install create-repository -g
-```
+## 📱 طريقة النشر (Deploy) لمستخدمي الجوال
 
-## Usage
+بما أنك تستخدم الجوال، لا يمكنك استخدام طريقة "السحب والإفلات" المباشرة في Netlify لأن الموقع يحتاج إلى "بناء" (Build). الحل هو استخدام GitHub كوسيط:
 
-`create-repository` will try to read `package.json` and use the name and description properties.
+1. **الخطوة الأولى:** أنشئ حساباً على [GitHub.com](https://github.com).
+2. **الخطوة الثانية:** أنشئ مستودعاً جديداً (Repository) باسم `school-plan`.
+3. **الخطوة الثالثة:** استخدم خيار **Upload files** في GitHub لرفع جميع ملفات هذا المشروع.
+4. **الخطوة الرابعة:** اذهب إلى موقع [Netlify.com](https://netlify.com) وسجل الدخول.
+5. **الخطوة الخامسة:** اضغط **Add new site** ثم **Import from GitHub**.
+6. **الخطوة السادسة:** اختر المستودع الذي أنشأته. سيقوم Netlify بباقي العمل تلقائياً!
 
-```
-$ create-repository
-```
+### ⚠️ هام جداً: تفعيل الذكاء الاصطناعي
+بعد نشر الموقع على Netlify، يجب عليك إضافة مفتاح الـ API لكي يعمل توليد الأنشطة:
+1. في لوحة تحكم Netlify لموقعك، اذهب إلى **Site configuration**.
+2. اختر **Environment variables**.
+3. أضف متغيراً جديداً:
+   - **Key:** `API_KEY`
+   - **Value:** (ضع مفتاح Gemini API الخاص بك هنا)
 
-You can also pass values for name and description.
-
-```
-$ create-repository --name my-new-project --description "That's all I have to say about that"
-```
-
-## License
-
-MIT
+## التقنيات المستخدمة
+- React & TypeScript
+- Vite (Build Tool)
+- Tailwind CSS (Styling)
+- Google Gemini API (AI Features)
